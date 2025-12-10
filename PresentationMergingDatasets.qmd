@@ -1,0 +1,279 @@
+---
+title: "Merging Datasets Using R"
+author: Daniela Moraras (400794794)
+date: '2025-12-10'
+format: revealjs
+html: 
+     embed-resources: true
+header: "Merging Datasets Using R"
+transition: slide
+bibliography: literatur.bib
+csl: _extensions/wjschne/apaquarto/apa.csl
+slide-number: true 
+editor: visual
+---
+
+```{r}
+
+library(dplyr)
+library(nycflights13)
+library(gt)
+```
+
+------------------------------------------------------------------------
+
+## Agenda
+
+-   What does "Merging Datasets" mean?
+
+    -   Why is it important? <!-- this is the subtitle -->
+
+-   Keys
+
+    -   Types of Keys <!-- this is the subtitle -->
+
+-   Methods to Merge Data
+
+-   Types of Joins
+
+-   Step-by-step example
+
+-   Exercise
+
+## What does "Merging Datasets" mean?
+
+-   Data merging = combining two or more datasets into one, based on shared identifiers (keys)
+
+    <br>
+
+    ### Why is it important?
+
+    -   Enrichment: broadens datasets with complementary details, making analyses more comprehensive
+    -   Efficiency: consolidated data reduces manual effort and enables focus on strategic tasks
+    -   Consistency: avoids duplication and ensures data is aligned across sources
+
+*see @Astera2025, @Wickham2023R*
+
+## Keys
+
+-   a key connects two tables
+
+-   they ensure joins connect the right rows
+
+-   without valid keys: mismatches, duplicates
+
+    <br>
+
+    ### Types of keys:
+
+    -   Primary key: uniquely identifies each observation (can be single variable or a combination)
+    -   Compound key: a primary key made up of two or more columns in a table
+    -   Foreign key: corresponds to a primary key in another table
+
+*see @Wickham2023R*
+
+## Connections between data frames in the nycflights13 package
+
+![](Keys.png)
+
+*see @Wickham2023R*
+
+## Methods to Merge Data
+
+-   Merge()function
+
+```{r, eval=FALSE, echo=TRUE}
+merged_df <- merge(x,y,by = "common_column",...)  
+```
+
+"x" and "y" data frames that you want to merge
+
+"by" specifies the common columns
+
+additional arguments like "all.x", "all.y" and "all" control the type of join that is to be performed
+
+-   Using "dplyr" package
+-   Using data.table package
+
+```{r, eval=FALSE, echo=TRUE}
+merged_dt <- merge(x,y,by = "common_column",...)  
+```
+
+*see @Choppala2025, @Wickham2023R*
+
+## Types of Joins
+
+| Join function | Use                                       |
+|---------------|-------------------------------------------|
+| right_join()  | all rows from right + matches from right; NA if no match            |
+| left_join()   | all rows from left + matches from left; NA if no match             |
+| inner_join()  | only matching rows                        |
+| full_join()   | all rows from both tables                 |
+| semi_join()   | rows from left that have a match in right |
+| anti_join()   | rows from left without a match in right   |
+
+*see @Wickham2023R*
+
+## Step-by-step example
+
+### Setup & Dataset
+
+```{r, eval=TRUE, echo=TRUE}
+library(dplyr) 
+
+flights_small <- data.frame(
+  flightID = 1:5,
+  airline = c("United", "American", "Delta", "JetBlue", "Spirit")
+)
+
+
+airlines_small <- data.frame(
+  airline = c("United", "American", "Southwest"), 
+  country = c("USA", "USA", "USA")
+)
+```
+
+## Output
+
+![](Flight.png) ![](Airline.png)
+
+## Right Join
+
+```{r, eval=FALSE, echo=TRUE}
+right_join(flights_small, airlines_small, by = "airline")  
+```
+
+### Output
+
+```{r}
+right_join(flights_small, airlines_small, by = "airline")
+```
+
+-   All airlines remain, even if there is no flight for them
+
+## Left Join
+
+```{r, eval=FALSE, echo=TRUE}
+left_join(flights_small, airlines_small, by = "airline")
+```
+
+### Output
+
+```{r}
+left_join(flights_small, airlines_small, by = "airline")
+```
+
+-   All flights remain, even if no airline information is available
+
+## Inner Join
+
+```{r, eval=FALSE, echo=TRUE}
+inner_join(flights_small, airlines_small, by = "airline")
+```
+
+### Output
+
+```{r}
+inner_join(flights_small, airlines_small, by = "airline")
+```
+
+-   Only flights whose airline is also listed in the airlines table
+
+## Full Join
+
+```{r, eval=FALSE, echo=TRUE}
+full_join(flights_small, airlines_small, by = "airline")
+```
+
+### Output
+
+```{r}
+full_join(flights_small, airlines_small, by = "airline")
+```
+
+-   All rows from both tables
+
+## Semi Join
+
+```{r, eval=FALSE, echo=TRUE}
+semi_join(flights_small, airlines_small, by = "airline")
+```
+
+### Output
+
+```{r}
+semi_join(flights_small, airlines_small, by = "airline")
+```
+
+-   Keeps only left table rows that have a match in right table
+
+## Anti Join
+
+```{r, eval=FALSE, echo=TRUE}
+anti_join(flights_small, airlines_small, by = "airline")
+```
+
+### Output
+
+```{r}
+anti_join(flights_small, airlines_small, by = "airline")
+```
+
+-   Keeps only left table rows that don´t have a match in right table
+
+## Exercise
+
+Using the dataset below, explore the relationship between students and club memberships by applying **three join types: inner, left, and right**. For each join, answer the following questions to interpret the results.
+
+```{r, eval=FALSE, echo=TRUE}
+
+library(dplyr)
+
+students <- data.frame(
+  student_id = 1:8,
+  name = c("Anna", "Ben", "Carla", "David", "Eva", "Felix", "Lena", "Mark")
+)
+
+clubs <- data.frame(
+  student_id = c(1, 2, 4, 7, 9),
+  club = c("Music", "Sports", "Art", "Drama", "Music")
+)
+
+
+```
+## Questions
+
+1.  Inner Join
+    -   Which students appear in the result?
+
+    -   Why do only these students appear?
+
+<!-- -->
+
+2.  Left Join
+    -   Which students have NA in the club column?
+
+    -   Why do they appear even without club information?
+
+<!-- -->
+
+3.  Right Join
+    -   Which students / clubs appear here that were NOT in the students table?
+
+## Solution
+
+1.  Only students who also appear in the club list are included: Anna, Ben, David, Lena.
+
+    Others (Carla, Eva, Felix, Mark) are excluded because they have no club entry.
+
+2.  Students without a club get NA (Carla, Eva, Felix, Mark).
+
+    All students remain because it´s a left join.
+
+3.  All clubs remain, even if no student exists. Student 9 is included despite not being in the student list.
+
+## Thank you for listening!
+
+Do you have any questions?
+
+## References

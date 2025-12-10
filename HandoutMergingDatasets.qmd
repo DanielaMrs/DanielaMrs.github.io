@@ -1,0 +1,264 @@
+---
+title: "Merging Datasets Using R"
+
+author:
+    - name: "Daniela Moraras (400794794)"
+      email: moraras.daniela@stud.hs-fresenius.de
+      affiliations: Fresenius University of Applied Science
+      address: Im Mediapark 4c
+      city: Cologne
+      region: NRW
+      postal-code: 50670
+      id: temple
+      corresponding: true
+
+
+abstract: "This handout introduces the fundamental concepts and practical applications of merging datasets in R. Data merging refers to the process of combining information from multiple sources into a single dataset. Keys such as primary, compound, and foreign keys ensure that rows are correctly matched across tables, preventing inconsistencies and duplication. The handout explains the three types of keys and illustrates their role in linking tables within the nycflights13 package. In R, several approaches are available: the base merge() function, the dplyr package with its join functions, and the data.table package for handling large datasets. A step-by-step example demonstrates how to use the different join types. By combining conceptual clarity with practical code examples, the handout equips readers with the knowledge to perform accurate and meaningful dataset integration, enabling richer analysis and consistent data management."
+
+keywords: data merging, keys, joins, dplyr
+
+floatsintext: true
+wordcount-banner: true
+filters:
+  - wordcount
+  
+format:
+  apaquarto-pdf:
+    documentmode: stu
+    course: Data Analysis for Decision-Making  (WS 2025/26)
+    professor: Prof. Dr. Stephan Huber 
+    duedate: '2025-12-10'
+    keep-tex: false
+    fig-align: "left"
+    include-in-header:
+      text: |
+        \linespread{1.5}
+        <!-- This equals 1.5 linespacing in Word -->
+  apaquarto-html:
+    toc: true
+    embed-resources: true
+
+
+a4paper: true
+
+
+bibliography: literatur.bib 
+
+
+reference-location: document
+number-sections: true
+editor: 
+  markdown: 
+    wrap: 72
+---
+
+Word count: {{wordcount}}
+
+# Introduction
+
+When working with data, we often face the challenge that important information is stored in different tables or files. To analyze it properly, we need to bring these pieces together. This process is called merging datasets. Keys such as primary and foreign keys help us connect the right rows and avoid mistakes like duplicates or mismatches. In R, functions like merge() or the join functions from the dplyr package make this task straightforward. This handout gives a simple overview of how merging works and shows practical examples to guide you step by step.
+
+# What does "Merging Datasets" mean?
+
+-   Data merging = combining two or more datasets into one, based on
+    shared identifiers (keys)
+
+## Why is it important?
+
+-   Enrichment: broadens datasets with complementary details, making
+    analyses more comprehensive
+-   Efficiency: consolidated data reduces manual effort and enables
+    focus on strategic tasks
+-   Consistency: avoids duplication and ensures data is aligned across
+    sources\
+    *see @Astera2025, @Wickham2023R*
+
+# Keys
+
+-   a key connects two tables
+-   they ensure joins connect the right rows
+-   without valid keys: mismatches, duplicates
+
+## Types of keys:
+
+-   Primary key: uniquely identifies each observation (can be single
+    variable or a combination)
+-   Compound key: a primary key made up of two or more columns in a
+    table
+-   Foreign key: corresponds to a primary key in another table *see
+    @Wickham2023R*
+
+![](Keys.png)
+
+Figure 1: Connections between data frames in the nycflights13 package
+
+Figure 1 uses grey shading to highlight primary keys, which are
+connected to foreign keys by arrows to show how the tables are
+related.These relationships form the basis for join operations in R and
+demonstrate how relational data structures enable meaningful data
+integration.
+
+*see @Wickham2023R*
+
+# Methods to Merge Data
+
+-   Merge()function
+
+```{r, eval=FALSE, echo=TRUE}
+merged_df <- merge(x,y,by = "common_column",...)  
+```
+
+"x" and "y" data frames that you want to merge
+
+"by" specifies the common columns
+
+additional arguments like "all.x", "all.y" and "all" control the type of
+join that is to be performed
+
+-   Using "dplyr" package
+-   Using data.table package
+
+```{r, eval=FALSE, echo=TRUE}
+merged_dt <- merge(x,y,by = "common_column",...)  
+```
+
+*see @Choppala2025, @Wickham2023R*
+
+## Types of Joins
+
+| Join function | Use                                                      |
+|---------------|----------------------------------------------------------|
+| right_join()  | all rows from right + matches from right; NA if no match |
+| left_join()   | all rows from left + matches from left; NA if no match   |
+| inner_join()  | only matching rows                                       |
+| full_join()   | all rows from both tables                                |
+| semi_join()   | rows from left that have a match in right                |
+| anti_join()   | rows from left without a match in right                  |
+
+*see @Wickham2023R*
+
+# Step-by-step example
+
+## Setup & Dataset
+
+library(dplyr) 
+
+```{r, eval=TRUE, echo=TRUE}
+
+flights_small <- data.frame(
+  flightID = 1:5,
+  airline = c("United", "American", "Delta", "JetBlue", "Spirit")
+)
+
+
+airlines_small <- data.frame(
+  airline = c("United", "American", "Southwest"), 
+  country = c("USA", "USA", "USA")
+)
+```
+
+## Right Join
+
+```{r, eval=FALSE, echo=TRUE}
+right_join(flights_small, airlines_small, by = "airline")  
+```
+
+-   All airlines remain, even if there is no flight for them
+
+## Left Join
+
+```{r, eval=FALSE, echo=TRUE}
+left_join(flights_small, airlines_small, by = "airline")
+```
+
+-   All flights remain, even if no airline information is available
+
+## Inner Join
+
+```{r, eval=FALSE, echo=TRUE}
+inner_join(flights_small, airlines_small, by = "airline")
+```
+
+-  Keeps only flights whose airline is also listed in the airlines table
+
+## Full Join
+
+```{r, eval=FALSE, echo=TRUE}
+full_join(flights_small, airlines_small, by = "airline")
+```
+
+-  Keeps all rows from both tables
+
+## Semi Join
+
+```{r, eval=FALSE, echo=TRUE}
+semi_join(flights_small, airlines_small, by = "airline")
+```
+
+-   Keeps only left table rows that have a match in right table
+
+## Anti Join
+
+```{r, eval=FALSE, echo=TRUE}
+anti_join(flights_small, airlines_small, by = "airline")
+```
+
+-   Keeps only left table rows that don´t have a match in right table
+
+# Conclusion & Recommendations
+
+Merging datasets is a key step in turning scattered information into meaningful insights. By understanding how keys connect tables and by applying join functions carefully, we can avoid mismatches and ensure reliable results. Merging is widely used in practice - for example, combining patient records with laboratory results in healthcare or linking customer profiles with purchase histories in business. To deepen your understanding of dataset merging in R, the following resources are recommended: R for Data Science (Wickham & Grolemund), Modern Statistics with R (Thulin) and Introduction to R for Health Researchers (Nahhas).
+
+*see @Wickham2023R, @Thulin2024, @Nahhas2025*
+
+
+# References
+
+::: {#refs}
+:::
+
+# Affidavit
+
+I hereby affirm that this submitted paper was authored unaided and
+solely by me. Additionally, no other sources than those in the reference
+list were used. Parts of this paper, including tables and figures, that
+have been taken either verbatim or analogously from other works have in
+each case been properly cited with regard to their origin and
+authorship. This paper either in parts or in its entirety, be it in the
+same or similar form, has not been submitted to any other examination
+board and has not been published. I acknowledge that the university may
+use plagiarism detection software to check my thesis. I agree to
+cooperate with any investigation of suspected plagiarism and to provide
+any additional information or evidence requested by the university.
+
+### Checklist: {.unnumbered}
+
+-   [x] The handout contains 3-5 pages of text.
+
+-   [x] The submission contains the Quarto file of the handout.
+
+-   [x] The submission contains the Quarto file of the presentation.
+
+-   [x] The submission contains the HTML file of the handout.
+
+-   [x] The submission contains the HTML file of the presentation.
+
+-   [x] The submission contains the PDF file of the handout.
+
+-   [x] The submission contains the PDF file of the presentation.
+
+-   [x] The title page of the presentation and the handout contain
+    personal details (name, email, matriculation number).
+
+-   [x] The filled out Affidavit.
+
+-   [x] The handout contains a bibliography, created using BibTeX with
+    an APA citation style.
+
+-   [x] Either the handout or the presentation contains R code that
+    proofs the expertise in coding.
+
+-   [x] The link to the presentation and the handout published on
+    GitHub.
+    
+**\[Moraras, Daniela\] \[2025-12-9\] \[Cologne\]**
